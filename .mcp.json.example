@@ -1,0 +1,13 @@
+{
+  "_comment": "Copy to .mcp.json to share MCP servers with the team. Use ${ENV_VAR} for secrets; never inline tokens.",
+  "mcpServers": {
+    "terraform": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "hashicorp/terraform-mcp-server"]
+    },
+    "aws-docs": {
+      "command": "uvx",
+      "args": ["awslabs.aws-documentation-mcp-server@latest"]
+    }
+  }
+}
