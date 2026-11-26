@@ -123,7 +123,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_start.py\"",
+            "command": "R=\"$CLAUDE_PROJECT_DIR\"; H=.claude/hooks/session_start.py; [ -f \"$R/$H\" ] || R=\"$(git rev-parse --show-superproject-working-tree 2>/dev/null)\"; [ -f \"$R/$H\" ] || R=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$R/$H\" ] || exit 0; CLAUDE_PROJECT_DIR=\"$R\" exec python3 \"$R/$H\"",
             "timeout": 15
           }
         ]
@@ -135,7 +135,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_bash.py\"",
+            "command": "R=\"$CLAUDE_PROJECT_DIR\"; H=.claude/hooks/guard_bash.py; [ -f \"$R/$H\" ] || R=\"$(git rev-parse --show-superproject-working-tree 2>/dev/null)\"; [ -f \"$R/$H\" ] || R=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$R/$H\" ] || exit 0; CLAUDE_PROJECT_DIR=\"$R\" exec python3 \"$R/$H\"",
             "timeout": 10
           }
         ]
@@ -145,7 +145,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect_files.py\"",
+            "command": "R=\"$CLAUDE_PROJECT_DIR\"; H=.claude/hooks/protect_files.py; [ -f \"$R/$H\" ] || R=\"$(git rev-parse --show-superproject-working-tree 2>/dev/null)\"; [ -f \"$R/$H\" ] || R=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$R/$H\" ] || exit 0; CLAUDE_PROJECT_DIR=\"$R\" exec python3 \"$R/$H\"",
             "timeout": 10
           }
         ]
@@ -157,7 +157,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_on_edit.py\"",
+            "command": "R=\"$CLAUDE_PROJECT_DIR\"; H=.claude/hooks/format_on_edit.py; [ -f \"$R/$H\" ] || R=\"$(git rev-parse --show-superproject-working-tree 2>/dev/null)\"; [ -f \"$R/$H\" ] || R=\"$(git rev-parse --show-toplevel 2>/dev/null)\"; [ -f \"$R/$H\" ] || exit 0; CLAUDE_PROJECT_DIR=\"$R\" exec python3 \"$R/$H\"",
             "timeout": 60
           }
         ]

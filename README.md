@@ -69,3 +69,7 @@ manager, `dbt`, `sqlfluff`, `pre-commit`.
 - Personal overrides: `.claude/settings.local.json`, `CLAUDE.local.md` (gitignored).
 - See `CLAUDE.md` for the instructions Claude follows, and `docs/workflows.md` for the
   playbooks.
+
+## License
+
+GPL-3.0. See [LICENSE](LICENSE).
