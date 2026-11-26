@@ -92,7 +92,7 @@ def main() -> int:
   {d.get('commit_count', '?')} commits, {d.get('file_count', '?')} files.
 - **Stack**: {', '.join(stack) or 'unknown'}
 - **Languages (file count)**: {langs or 'n/a'}
-- **ML libs**: {', '.join(d.get('ml_libs', [])) or '-'} | **DS libs**: {', '.join(d.get('ds_libs', [])) or '-'} | **Data libs**: {', '.join(d.get('data_libs', [])) or '-'}
+- **ML libs**: {', '.join(d.get('ml_libs', [])) or '-'} | **GenAI libs**: {', '.join(d.get('genai_libs', [])) or '-'} | **DS libs**: {', '.join(d.get('ds_libs', [])) or '-'} | **Data libs**: {', '.join(d.get('data_libs', [])) or '-'}
 - **Top-level dirs**: {', '.join(f'`{x}`' for x in d.get('top_level_dirs', [])) or '-'}
 - **Repo docs**: {', '.join(f'`{x}`' for x in d.get('docs', [])) or 'none'}
 
@@ -179,6 +179,11 @@ Key commands (inferred; see memory for verified ones):
     if "ml" in stack: specialist.append("ml-engineer")
     if "data-science" in stack: specialist.append("data-scientist")
     if {"dbt", "spark", "sql", "data-engineering", "airflow"} & set(stack): specialist.append("data-engineer")
+    if "genai" in stack: specialist.append("ai-agent-engineer")
+    if d.get("containers") or d.get("ci") or {"kubernetes", "helm"} & set(stack):
+        specialist.append("devops-sre")
+    if {"terraform", "aws", "gcp", "dbt", "spark", "ml", "genai"} & set(stack):
+        specialist.append("finops-cost-reviewer")
     agent = f"""---
 name: repo-{name}-expert
 description: Expert on the {name} repository ({', '.join(stack) or 'code'}) at {rpath}. Use for questions, investigations, plans and changes scoped to {name}; it loads that repo's memory first.

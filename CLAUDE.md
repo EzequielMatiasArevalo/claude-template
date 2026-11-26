@@ -15,9 +15,9 @@ Infrastructure-as-Code (IaC) work.
 | `memory/repos.json` | Registry of cloned repos (name, url, branch, stack, dates). |
 | `.claude/rules/` | Modular rules. Language rules load by file glob; `repo-<name>.md` loads when touching `repo/<name>/**`. |
 | `.claude/agents/` | Subagents (reviewers, specialists, per-repo experts `repo-<name>-expert`). |
-| `.claude/skills/` | Workflows: `clone-repo`, `refresh-repo-memory`, `remove-repo`, `remember`, `tdd`, ... |
-| `.claude/hooks/` | Guardrails (dangerous commands, secrets, state files) and auto-formatting. |
-| `docs/` | Workflows guide and Architecture Decision Records (`docs/adr/`). |
+| `.claude/skills/` | Workflows: `clone-repo`, `refresh-repo-memory`, `remove-repo`, `sync-repos`, `remember`, `tdd`, `commit`, `pr-prep`, `parallel-review`, `iac-change`, `ml-experiment`, `llm-eval`, `eda`, `data-quality`, `security-audit`, `incident-triage`, `adr`, `validate-workspace`. |
+| `.claude/hooks/` | Guardrails (deny / ask tiers for commands, read+write protection for secrets and state) and auto-formatting. |
+| `docs/` | Workflows (`workflows.md`), Claude Code tips (`recommendations.md`) and ADRs (`docs/adr/`). |
 
 ## Working on a repo under `repo/`
 
@@ -60,6 +60,10 @@ analyzes it, and generates its memory, path-scoped rule and expert agent.
 - **Python / ML / DS**: `uv` envs, `ruff` lint+format, `mypy`/`pyright`, `pytest`. Keep
   notebooks for exploration; promote logic into tested modules. Track experiments
   (params, data version, metrics, seed). Skills: `ml-experiment`, `eda`, `data-quality`.
+- **GenAI / LLM / agents**: typed structured outputs, versioned prompts, offline eval gate before
+  any prompt/model/retrieval change, untrusted-input and PII defenses. Skill: `llm-eval`.
+- **Containers & CI/CD**: pinned multi-stage images, non-root, no secrets in layers, minimal CI
+  permissions, OIDC instead of long-lived keys.
 - **IaC (Terraform/OpenTofu, AWS/GCP)**: `fmt` → `validate` → `tflint` → security scan
   → `plan`. **Never `apply`/`destroy` from Claude.** Skill: `iac-change`.
 - **TypeScript / Node**: use the repo's package manager (lockfile decides), strict TS,
@@ -82,15 +86,21 @@ analyzes it, and generates its memory, path-scoped rule and expert agent.
 | `ml-engineer` | Training/serving pipelines, MLOps, reproducibility. |
 | `data-scientist` | EDA, statistics, experiment design, model evaluation. |
 | `data-engineer` | SQL, dbt, Spark, pipelines, data quality. |
+| `ai-agent-engineer` | LLM apps, RAG, tool-using agents, MCP servers, eval harnesses. |
+| `devops-sre` | Dockerfiles, CI/CD, Kubernetes/Helm, observability, SLOs. |
+| `performance-profiler` | Profiling code, SQL/warehouse plans, Spark skew, slow tests. |
+| `finops-cost-reviewer` | Read-only cost review: cloud, warehouse, GPU, LLM tokens. |
 | `docs-writer` | READMEs, runbooks, API docs. |
 
 Delegate broad searches and independent reviews; keep tightly-coupled edits in the main
-thread. Reviews should come from an agent that did not write the code.
+thread. Reviews should come from an agent that did not write the code. For a full pre-PR
+review, `/parallel-review` launches the relevant reviewers concurrently.
 
 ## Commands quick reference
 
 ```bash
-scripts/bootstrap.sh                      # first-time setup (submodules, pre-commit)
+scripts/bootstrap.sh                      # first-time setup (submodules, pre-commit, validation)
+python3 scripts/validate_workspace.py     # check agents/skills/rules/hooks/memory after edits
 git submodule update --init --recursive   # fetch all cloned repos
 git submodule foreach 'git status -sb'    # status across repos
 pre-commit run --all-files                # workspace checks

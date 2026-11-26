@@ -26,7 +26,7 @@ Inside Claude:
 ```mermaid
 flowchart LR
   A[git url] --> B[clone_repo.sh<br/>git submodule add → repo/name]
-  B --> C[detect_stack.py<br/>languages, tools, commands, CI, IaC, ML libs]
+  B --> C[detect_stack.py<br/>languages, tools, commands, CI, IaC, ML/GenAI libs]
   C --> D[scaffold_memory.py]
   D --> E[memory/repos/name/*.md]
   D --> F[.claude/rules/repo-name.md<br/>paths: repo/name/**]
@@ -49,12 +49,13 @@ flowchart LR
 
 | Area | Items |
 |---|---|
-| **Agents** (`.claude/agents/`) | repo-cartographer, architect, code-reviewer, security-auditor, test-engineer, debugger, iac-engineer, ml-engineer, data-scientist, data-engineer, docs-writer, plus generated `repo-<name>-expert` |
-| **Skills** (`.claude/skills/`) | clone-repo, refresh-repo-memory, remove-repo, sync-repos, remember, tdd, commit, iac-change, ml-experiment, eda, data-quality, adr |
-| **Rules** (`.claude/rules/`) | python, notebooks, typescript, terraform, sql-dbt, spark, memory (path-scoped), plus generated `repo-<name>` |
-| **Hooks** (`.claude/hooks/`) | `guard_bash.py` (dangerous commands), `protect_files.py` (secrets/state/lockfiles), `format_on_edit.py` (ruff/terraform fmt/prettier/sqlfluff), `session_start.py` (workspace snapshot) |
-| **Settings** | `.claude/settings.json`: allow / ask / deny permissions tuned for uv, terraform, node, dbt, AWS/GCP CLIs |
-| **Docs** | `docs/workflows.md` (per-domain workflows), `docs/adr/` (decision records) |
+| **Agents** (`.claude/agents/`) | repo-cartographer, architect, code-reviewer, security-auditor, test-engineer, debugger, iac-engineer, ml-engineer, data-scientist, data-engineer, ai-agent-engineer, devops-sre, performance-profiler, finops-cost-reviewer, docs-writer, plus generated `repo-<name>-expert` |
+| **Skills** (`.claude/skills/`) | Repos: clone-repo, refresh-repo-memory, remove-repo, sync-repos, remember. Delivery: tdd, commit, pr-prep, parallel-review. Domains: iac-change, ml-experiment, llm-eval, eda, data-quality. Ops: security-audit, incident-triage, adr, validate-workspace |
+| **Rules** (`.claude/rules/`) | python, notebooks, typescript, terraform, sql-dbt, spark, genai-llm, containers-ci, memory (path-scoped), plus generated `repo-<name>` |
+| **Hooks** (`.claude/hooks/`) | `guard_bash.py` (deny tier: apply/destroy, force-push, secrets, sudo; ask tier: kubectl/helm, cloud deletes, dbt full-refresh, submodule hard resets), `protect_files.py` (blocks reading and writing secrets/state; writing lockfiles and `.git`), `format_on_edit.py` (ruff/terraform fmt/prettier/sqlfluff), `session_start.py` (workspace snapshot) |
+| **Settings** | `.claude/settings.json`: allow / ask / deny permissions tuned for uv, terraform, node, go, rust, dbt, AWS/GCP CLIs |
+| **Validation** | `scripts/validate_workspace.py`: frontmatter, hook wiring, 30 hook smoke tests, script syntax, memory registry vs submodules |
+| **Docs** | `docs/workflows.md` (per-domain workflows), `docs/recommendations.md` (Claude Code tips), `docs/adr/` (decision records) |
 
 ## Requirements
 

@@ -10,7 +10,7 @@ echo "==> Making hook and skill scripts executable"
 chmod +x .claude/hooks/*.py .claude/skills/*/scripts/* scripts/*.sh 2>/dev/null || true
 
 echo "==> Checking tools"
-for t in git python3 uv ruff terraform tofu tflint checkov trivy node pnpm dbt sqlfluff pre-commit; do
+for t in git python3 gh uv ruff terraform tofu tflint checkov trivy gitleaks node pnpm go cargo dbt sqlfluff pre-commit; do
   if command -v "$t" >/dev/null 2>&1; then printf '  ok       %s\n' "$t"; else printf '  missing  %s\n' "$t"; fi
 done
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' \
@@ -27,4 +27,7 @@ import json, pathlib
 reg = json.loads(pathlib.Path("memory/repos.json").read_text())["repos"]
 print("\n".join(f"  - {r['name']:20} {r['path']}  [{', '.join(r['stack'])}]" for r in reg) or "  (none yet; use /clone-repo <url>)")
 EOF
-echo "Done. Start Claude Code with: claude"
+echo "==> Validating workspace (agents, skills, rules, hooks, memory)"
+python3 scripts/validate_workspace.py
+
+echo "Done. Start Claude Code from this directory with: claude"

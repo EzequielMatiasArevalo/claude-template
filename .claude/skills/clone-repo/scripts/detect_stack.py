@@ -145,9 +145,15 @@ def main() -> int:
     data_markers = {"pyspark", "dbt-core", "apache-airflow", "dagster", "prefect",
                     "great-expectations", "pandera", "sqlalchemy", "google-cloud-bigquery",
                     "boto3", "databricks-sdk", "delta-spark", "snowflake-connector-python"}
+    genai_markers = {"anthropic", "claude-agent-sdk", "openai", "google-genai", "vertexai",
+                     "langchain", "langchain-core", "langgraph", "llama-index", "pydantic-ai",
+                     "dspy", "dspy-ai", "vllm", "litellm", "mcp", "fastmcp", "ragas", "deepeval",
+                     "instructor", "chromadb", "qdrant-client", "pgvector", "sentence-transformers"}
     ml = sorted(set(py_deps) & ml_markers)
     ds = sorted(set(py_deps) & ds_markers)
     de = sorted(set(py_deps) & data_markers)
+    genai = sorted(set(py_deps) & genai_markers)
+    if genai: stack.add("genai")
     if ml: stack.add("ml")
     if ds or langs["jupyter"]: stack.add("data-science")
     if de: stack.add("data-engineering")
@@ -172,8 +178,24 @@ def main() -> int:
             "typescript", "eslint", "prettier", "vitest", "jest", "next", "react", "vue",
             "express", "fastify", "nestjs", "@nestjs/core", "aws-cdk-lib", "cdktf", "zod",
             "playwright", "@playwright/test", "biome", "@biomejs/biome"})
+        node_genai = sorted(k for k in deps if k in {
+            "@anthropic-ai/sdk", "@anthropic-ai/claude-agent-sdk", "openai", "@google/genai",
+            "ai", "@modelcontextprotocol/sdk", "langchain", "@langchain/core", "llamaindex"})
+        if node_genai:
+            stack.add("genai")
+            genai = sorted(set(genai) | set(node_genai))
         if pj.get("workspaces") or "pnpm-workspace.yaml" in names or "turbo.json" in names or "nx.json" in names:
             stack.add("monorepo")
+
+    # ---- Go / Rust
+    if "go.mod" in names:
+        stack.add("go")
+        commands["go_test"] = "go test ./..."
+        commands["go_lint"] = "go vet ./..."
+    if "Cargo.toml" in names:
+        stack.add("rust")
+        commands["rust_test"] = "cargo test"
+        commands["rust_lint"] = "cargo clippy -- -D warnings"
 
     # ---- Terraform / IaC
     tf_files = [p for p in files if p.suffix == ".tf"]
@@ -247,7 +269,7 @@ def main() -> int:
         "file_count": len(files),
         "languages": dict(langs.most_common(10)),
         "stack": sorted(stack),
-        "ml_libs": ml, "ds_libs": ds, "data_libs": de,
+        "ml_libs": ml, "genai_libs": genai, "ds_libs": ds, "data_libs": de,
         "tools": tools,
         "commands": commands,
         "ci": ci, "containers": containers, "task_runners": task_runners,

@@ -60,7 +60,14 @@
       "Bash(sqlfluff lint:*)",
       "Bash(pre-commit run:*)",
       "Bash(python3 .claude/skills/:*)",
-      "Bash(bash .claude/skills/:*)"
+      "Bash(bash .claude/skills/:*)",
+      "Bash(go test:*)",
+      "Bash(go vet:*)",
+      "Bash(cargo test:*)",
+      "Bash(cargo clippy:*)",
+      "Bash(gitleaks:*)",
+      "Bash(pip-audit:*)",
+      "Bash(python3 scripts/validate_workspace.py:*)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -141,7 +148,7 @@
         ]
       },
       {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [
           {
             "type": "command",
